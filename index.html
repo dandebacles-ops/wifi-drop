@@ -17,6 +17,7 @@
 :root,[data-theme=dark]{--bg:#0b141a;--hdr:#202c33;--in:#202c33;--out:#005c4b;--txt:#e9edef;--sub:#8696a0;--acc:#00a884;--inp:#2a3942;--wall:#ffffff07;--tick:#53bdeb;--sys:#182229;--sheet:#233138;--line:#2a3942;--hov:#ffffff10}
 [data-theme=light]{--bg:#efeae2;--hdr:#f0f2f5;--in:#fff;--out:#d9fdd3;--txt:#111b21;--sub:#667781;--acc:#00a884;--inp:#fff;--wall:#00000009;--tick:#53bdeb;--sys:#fff;--sheet:#fff;--line:#e9edef;--hov:#0000000a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:hidden}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
 svg{display:block}
@@ -129,6 +130,27 @@ footer{display:flex;align-items:flex-end;gap:6px;padding:6px 6px;padding-bottom:
 #hd{border:1.5px solid #e9edef;border-radius:5px;padding:1px 5px;font-size:12px;font-weight:700;opacity:.55}
 #hd.on{opacity:1;background:#e9edef;color:#0b141a}
 .pvinfo{font-size:12px;color:#8696a0;text-align:center}
+/* pairing */
+.pbody{flex:1;overflow:auto;padding:12px 18px 24px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.ptabs{display:flex;background:#202c33;border-radius:22px;padding:4px;gap:4px}
+.ptabs button{padding:9px 16px;border-radius:18px;color:#8696a0;font-weight:600}
+.ptabs button.on{background:var(--acc);color:#fff}
+.pbox{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;max-width:320px}
+#pqr{width:230px;height:230px;background:#fff;border-radius:14px;padding:12px;display:grid;place-items:center;color:#667781;font-size:13px}
+#pqr svg{width:100%;height:100%}
+.pcode{font-size:38px;font-weight:700;letter-spacing:3px;font-variant-numeric:tabular-nums}
+#pcode{width:100%;text-align:center;font-size:30px;letter-spacing:4px;background:#2a3942;color:#e9edef;border:0;border-radius:12px;padding:14px;outline:0;font-variant-numeric:tabular-nums}
+#pGo{width:100%;background:var(--acc);color:#fff;border-radius:24px;height:48px;font-weight:600}
+#pstatus{color:#8696a0;text-align:center;margin:0;max-width:340px;font-size:14px;line-height:1.45}
+#pstatus.ok{color:var(--acc);font-weight:600}
+#plist{width:100%;max-width:360px}
+#plist h4{margin:8px 0;color:#8696a0;font-size:13px;font-weight:600}
+.dev{display:flex;align-items:center;gap:12px;padding:10px 4px;border-top:1px solid #222d34}
+.dev .av{width:38px;height:38px;font-size:14px}
+.dev b{flex:1;font-weight:500}
+.dev small{display:block;color:#8696a0;font-weight:400}
+.dev small.on{color:var(--acc)}
+.dev button{color:#f15c6d;font-size:13px;padding:6px 8px}
 /* join */
 #join{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;z-index:30}
 .card{background:var(--hdr);border-radius:16px;padding:26px 22px;width:100%;max-width:380px;box-shadow:0 2px 20px #0003}
@@ -146,12 +168,10 @@ footer{display:flex;align-items:flex-end;gap:6px;padding:6px 6px;padding-bottom:
   <div class="card">
     <div class="logo"><svg class="ic" viewBox="0 0 24 24" style="width:36px;height:36px"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8 3 3 3-3a4.24 4.24 0 0 0-6 0zm-4-4 2 2a7.07 7.07 0 0 1 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg></div>
     <h2>WiFi Drop</h2>
-    <p>Open this on each phone or computer and use the same room code. Messages and files go straight between your devices.</p>
-    <label for="nameIn">Your device name</label>
+    <p>Give this device a name. Then pair it once with your other devices — after that they connect by themselves every time you open the app.</p>
+    <label for="nameIn">Device name</label>
     <input id="nameIn" maxlength="24" autocomplete="off">
-    <label for="roomIn">Room code</label>
-    <input id="roomIn" maxlength="16" autocomplete="off">
-    <button class="go" id="joinBtn">Open chat</button>
+    <button class="go" id="joinBtn">Continue</button>
   </div>
 </div>
 
@@ -159,7 +179,7 @@ footer{display:flex;align-items:flex-end;gap:6px;padding:6px 6px;padding-bottom:
   <header>
     <div class="av" id="hav">#</div>
     <div class="ht"><b id="htitle">Room</b><span id="sub">connecting…</span></div>
-    <button class="hb" id="shareBtn" title="Share room link"><svg class="ic" viewBox="0 0 24 24"><path d="M18 16.1c-.8 0-1.5.3-2 .8l-7.1-4.2c.1-.2.1-.5.1-.7s0-.5-.1-.7L16 7.2c.5.5 1.2.8 2 .8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7L8 9.8C7.5 9.3 6.8 9 6 9c-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.2-2.9-2.8-2.9Z"/></svg></button>
+    <button class="hb" id="pairBtn" title="Pair a device"><svg class="ic" viewBox="0 0 24 24"><path d="M3 11h8V3H3v8Zm2-6h4v4H5V5Zm8-2v8h8V3h-8Zm6 6h-4V5h4v4ZM3 21h8v-8H3v8Zm2-6h4v4H5v-4Zm13-2h-2v3h-3v2h3v3h2v-3h3v-2h-3v-3Z"/></svg></button>
     <button class="hb" id="menuBtn" title="Menu"><svg class="ic" viewBox="0 0 24 24"><path d="M12 7a2 2 0 1 0-.001-4.001A2 2 0 0 0 12 7Zm0 2a2 2 0 1 0-.001 4.001A2 2 0 0 0 12 9Zm0 6a2 2 0 1 0-.001 4.001A2 2 0 0 0 12 15Z"/></svg></button>
   </header>
   <div id="log"></div>
@@ -183,9 +203,9 @@ footer{display:flex;align-items:flex-end;gap:6px;padding:6px 6px;padding-bottom:
   </div>
   <div id="menu">
     <button data-m="theme">Theme: <span id="themeLbl">System</span></button>
-    <button data-m="share">Share room link</button>
+    <button data-m="pair">Pair a device</button>
+    <button data-m="devices">My paired devices</button>
     <button data-m="name">Change device name</button>
-    <button data-m="room">Switch room</button>
     <button data-m="clear">Clear chat on this device</button>
   </div>
   <div id="scrim"></div>
@@ -209,6 +229,26 @@ footer{display:flex;align-items:flex-end;gap:6px;padding:6px 6px;padding-bottom:
       <input id="pvcap" placeholder="Add a caption…" autocomplete="off">
       <button id="pvSend" class="mic-av" style="width:52px;height:52px" title="Send"><svg class="ic" viewBox="0 0 24 24"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg></button>
     </div>
+  </div>
+</div>
+
+<div class="ovl" id="pair">
+  <div class="otop">
+    <button class="hb" id="pairClose" title="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
+    <b style="flex:1;font-size:17px">Pair a device</b>
+  </div>
+  <div class="pbody">
+    <div class="ptabs"><button data-t="show" class="on">Show my code</button><button data-t="enter">Enter a code</button></div>
+    <div id="pShow" class="pbox">
+      <div id="pqr"></div>
+      <div id="pcodeShow" class="pcode">··· ···</div>
+    </div>
+    <div id="pEnter" class="pbox" hidden>
+      <input id="pcode" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123 456">
+      <button class="go" id="pGo">Pair</button>
+    </div>
+    <p id="pstatus"></p>
+    <div id="plist"></div>
   </div>
 </div>
 
@@ -275,109 +315,195 @@ const DB = new Promise((res, rej) => {
   r.onupgradeneeded = () => { const s = r.result.createObjectStore('msgs', { keyPath: 'id' }); s.createIndex('room', 'room'); };
   r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
 }).catch(() => null);
-const clean = m => { const o = Object.assign({}, m); delete o.sending; delete o.up; delete o.receiving; delete o.progress; return o; };
+const clean = m => { const o = Object.assign({}, m); delete o._via; delete o.sending; delete o.up; delete o.receiving; delete o.progress; return o; };
 async function dbPut(m) { try { const db = await DB; if (db) db.transaction('msgs', 'readwrite').objectStore('msgs').put(clean(m)); } catch (e) { console.warn('save failed', e); } }
 async function dbLoad(r) { try { const db = await DB; if (!db) return []; return await new Promise((res, rej) => { const q = db.transaction('msgs').objectStore('msgs').index('room').getAll(r); q.onsuccess = () => res(q.result || []); q.onerror = () => rej(q.error); }); } catch (e) { return []; } }
 async function dbClear(r) { try { const db = await DB; if (!db) return; const st = db.transaction('msgs', 'readwrite').objectStore('msgs'); const q = st.index('room').openCursor(IDBKeyRange.only(r)); q.onsuccess = () => { const c = q.result; if (c) { c.delete(); c.continue(); } }; } catch (e) {} }
 
-// ---------------- join ----------------
+// ---------------- devices & pairing ----------------
+const PFX = 'wifidrop-v3-', CHAT = 'devices';
 const qs = new URLSearchParams(location.search);
-$('roomIn').value = qs.get('room') || ls.get('wd_room') || String(Math.floor(1000 + Math.random() * 9000));
-$('nameIn').value = ls.get('wd_name') || (/iPhone/.test(navigator.userAgent) ? 'iPhone' : /iPad/.test(navigator.userAgent) ? 'iPad' : /Android/.test(navigator.userAgent) ? 'Android' : 'Computer');
-$('joinBtn').onclick = () => join($('nameIn').value, $('roomIn').value);
-$('roomIn').onkeydown = e => { if (e.key === 'Enter') $('joinBtn').click(); };
-if (ls.get('wd_name') && (qs.get('room') || ls.get('wd_room'))) join(ls.get('wd_name'), qs.get('room') || ls.get('wd_room'));
+const pairParam = (qs.get('pair') || '').replace(/\D/g, '');
+let paired = [], removed = [];
+try { paired = JSON.parse(ls.get('wd_paired') || '[]'); removed = JSON.parse(ls.get('wd_removed') || '[]'); } catch (e) {}
+const savePaired = () => { ls.set('wd_paired', JSON.stringify(paired)); ls.set('wd_removed', JSON.stringify(removed)); };
+const nameOf = did => (paired.find(p => p.did === did) || {}).name || 'Device';
+const isOnline = did => { const c = conns.get(did); return !!(c && c.open); };
+const family = () => [{ did: DID, name: me }, ...paired];
+function addPaired(did, name, explicit) {
+  if (!did || did === DID) return;
+  if (explicit) removed = removed.filter(x => x !== did);
+  else if (removed.includes(did)) return;
+  const p = paired.find(x => x.did === did);
+  if (p) { if (name && p.name !== name) { p.name = name; savePaired(); updateSub(); drawDevices(); } return; }
+  paired.push({ did, name: name || 'Device' }); savePaired(); updateSub(); drawDevices(); connectAll();
+  sendAll({ t: 'hi', name: me, list: family() });     // introduce the new device to the others
+}
+function mergeList(list) { for (const x of list || []) addPaired(x.did, x.name, false); }
+function unpair(did) {
+  paired = paired.filter(p => p.did !== did); if (!removed.includes(did)) removed.push(did); savePaired();
+  const c = conns.get(did); conns.delete(did); try { c && c.close(); } catch (e) {}
+  updateSub(); drawDevices();
+}
 
-async function join(n, r) {
-  me = (n || '').trim() || 'Device';
-  room = (r || '').trim().replace(/[^a-zA-Z0-9]/g, '') || '0000';
-  ls.set('wd_name', me); ls.set('wd_room', room);
-  history.replaceState(null, '', location.pathname + '?room=' + room);
-  $('htitle').textContent = 'Room ' + room;
-  $('hav').textContent = room.slice(0, 2);
+// ---------------- start ----------------
+$('nameIn').value = ls.get('wd_name') || (/iPhone/.test(navigator.userAgent) ? 'iPhone' : /iPad/.test(navigator.userAgent) ? 'iPad' : /Android/.test(navigator.userAgent) ? 'Android' : 'Computer');
+$('joinBtn').onclick = () => join($('nameIn').value);
+$('nameIn').onkeydown = e => { if (e.key === 'Enter') $('joinBtn').click(); };
+if (ls.get('wd_name')) join(ls.get('wd_name'));
+
+async function join(n) {
+  me = (n || '').trim() || 'Device'; room = CHAT;
+  ls.set('wd_name', me);
+  if (location.search) history.replaceState(null, '', location.pathname);
+  $('htitle').textContent = 'My devices';
+  $('hav').textContent = (me[0] || 'W').toUpperCase();
   $('join').style.display = 'none';
-  const list = (await dbLoad(room)).sort((a, b) => (a.at || a.ts) - (b.at || b.ts));
+  const list = (await dbLoad(CHAT)).sort((a, b) => (a.at || a.ts) - (b.at || b.ts));
   for (const m of list) { msgs.set(m.id, m); render(m, false); }
-  if (!list.length) note('Messages and files are sent straight between devices in room ' + room + '. Open the same link on your other devices.');
+  if (!list.length) note('Everything here goes straight to your paired devices. Pair a device once with the QR button at the top — after that they connect by themselves.');
   scrollBottom(true);
   start();
+  if (pairParam) { openPair('enter'); $('pcode').value = pairParam; enterCode(pairParam); }
+  else if (!paired.length) openPair('show');
 }
 
-// ---------------- networking ----------------
+// ---------------- networking (each device talks directly to each paired device) ----------------
+let online = false;
+const connecting = new Set();
 function start() {
   setSub('connecting…');
-  peer = new Peer(PREFIX + room);
-  peer.on('open', () => { isHost = true; peersList = [{ did: DID, name: me }]; updateSub(); });
-  peer.on('connection', c => setupHostConn(c));
+  peer = new Peer(PFX + DID);
+  peer.on('open', () => { online = true; updateSub(); connectAll(); });
+  peer.on('connection', c => c.on('open', () => accept(c, false)));
   peer.on('error', err => {
-    if (err.type === 'unavailable-id') { peer.destroy(); joinAsClient(); }
-    else if (err.type === 'peer-unavailable') retry();
-    else if (err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error') retry();
-    else console.warn(err);
+    if (err.type === 'peer-unavailable') return;                       // that device is closed right now
+    if (['unavailable-id', 'network', 'server-error', 'socket-error', 'socket-closed'].includes(err.type)) {
+      online = false; updateSub(); try { peer.destroy(); } catch (e) {}
+      setTimeout(start, err.type === 'unavailable-id' ? 4000 : 3000); return;
+    }
+    console.warn(err);
   });
-  peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
+  peer.on('disconnected', () => { online = false; updateSub(); setTimeout(() => { try { if (!peer.destroyed) peer.reconnect(); } catch (e) {} }, 1000); });
 }
-function joinAsClient() {
-  isHost = false;
-  peer = new Peer();
-  peer.on('open', () => {
-    const c = peer.connect(PREFIX + room, { reliable: true, metadata: { name: me, did: DID } });
-    c.on('open', () => { hostConn = c; c.send({ t: 'hello', did: DID, name: me }); updateSub(); flushOutbox(); });
-    c.on('data', d => handle(d, c));
-    c.on('close', () => { hostConn = null; retry(); });
-  });
-  peer.on('error', err => { if (err.type === 'peer-unavailable' || err.type === 'network') retry(); else console.warn(err); });
-}
-let retrying = false;
-async function retry() {
-  if (retrying) return; retrying = true;
-  setSub('reconnecting…');
-  try { peer && peer.destroy(); } catch (e) {}
-  hostConn = null; conns.clear(); isHost = false;
-  await sleep(1000 + Math.random() * 1800);
-  retrying = false; start();
-}
-function setupHostConn(c) {
-  c.on('open', () => {
-    const md = c.metadata || {};
-    conns.set(c.peer, { conn: c, name: md.name || 'Device', did: md.did || c.peer });
-    broadcastPeers(); flushOutbox();
-  });
-  c.on('data', d => { handle(d, c); if (d.t !== 'hello') relay(d, c.peer); });
-  c.on('close', () => { conns.delete(c.peer); broadcastPeers(); });
-}
-function relay(d, exceptId) { for (const [id, p] of conns) if (id !== exceptId && p.conn.open) { try { p.conn.send(d); } catch (e) {} } }
-function broadcastPeers() {
-  peersList = [{ did: DID, name: me }, ...[...conns.values()].map(p => ({ did: p.did, name: p.name }))];
-  relay({ t: 'peers', list: peersList }); updateSub();
-}
-function targets() { return isHost ? [...conns.values()].map(p => p.conn).filter(c => c.open) : (hostConn && hostConn.open ? [hostConn] : []); }
-async function sendAll(d) {
-  const ts = targets();
-  for (const c of ts) {
-    let n = 0;
-    while (((c.dataChannel && c.dataChannel.bufferedAmount > 2e6) || c.bufferSize > 32) && n++ < 1500) await sleep(15);
-    try { c.send(d); } catch (e) { console.warn(e); }
+function connectAll() {
+  if (!peer || !online) return;
+  for (const p of paired) {
+    if (isOnline(p.did) || connecting.has(p.did)) continue;
+    connecting.add(p.did);
+    const c = peer.connect(PFX + p.did, { reliable: true, metadata: { did: DID, name: me } });
+    c.on('open', () => { connecting.delete(p.did); accept(c, true); });
+    c.on('error', () => connecting.delete(p.did));
+    setTimeout(() => connecting.delete(p.did), 9000);
   }
-  return ts.length;
 }
+setInterval(connectAll, 8000);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !peer) return;
+  if (peer.destroyed) start(); else if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} } else connectAll();
+});
+function accept(c, outgoing) {
+  const did = outgoing ? c.peer.slice(PFX.length) : (c.metadata && c.metadata.did);
+  if (!did || !paired.some(p => p.did === did)) { try { c.close(); } catch (e) {} return; }
+  const ex = conns.get(did);
+  if (ex && ex.open && ex !== c) {             // both sides dialled at once: keep the link started by the smaller id
+    if (ex._out === (DID < did)) { try { c.close(); } catch (e) {} return; }
+    try { ex.close(); } catch (e) {}
+  }
+  c._out = outgoing; conns.set(did, c);
+  c.on('data', d => handle(d, did));
+  c.on('close', () => { if (conns.get(did) === c) { conns.delete(did); updateSub(); drawDevices(); } });
+  try { c.send({ t: 'hi', name: me, list: family() }); } catch (e) {}
+  updateSub(); drawDevices(); flushTo(did);
+}
+async function sendTo(did, d) {
+  const c = conns.get(did); if (!c || !c.open) return false;
+  let n = 0;
+  while (((c.dataChannel && c.dataChannel.bufferedAmount > 2e6) || c.bufferSize > 32) && n++ < 1500) await sleep(15);
+  if (!c.open) return false;
+  try { c.send(d); return true; } catch (e) { return false; }
+}
+async function sendAll(d) { let k = 0; for (const did of [...conns.keys()]) if (await sendTo(did, d)) k++; return k; }
+
+// ---------------- pairing screen ----------------
+let pairPeer = null, QRlib = null;
+const loadQR = () => QRlib || (QRlib = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'; s.onload = () => res(window.qrcode); s.onerror = rej; document.head.appendChild(s); }));
+const pstatus = (t, ok) => { $('pstatus').textContent = t; $('pstatus').classList.toggle('ok', !!ok); };
+function openPair(tab) { if (!$('pair').classList.contains('on')) { $('pair').classList.add('on'); history.pushState({ ov: 'pair' }, ''); } pairTab(tab || 'show'); drawDevices(); }
+function closePair() { $('pair').classList.remove('on'); stopPairPeer(); }
+function stopPairPeer() { if (pairPeer) { try { pairPeer.destroy(); } catch (e) {} pairPeer = null; } }
+$('pairClose').onclick = () => history.back();
+document.querySelector('.ptabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) pairTab(b.dataset.t); };
+function pairTab(t) {
+  document.querySelectorAll('.ptabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  $('pShow').hidden = t !== 'show'; $('pEnter').hidden = t !== 'enter';
+  stopPairPeer();
+  if (t === 'show') showCode(); else { pstatus('Type the 6-digit code showing on your other device.'); setTimeout(() => $('pcode').focus(), 50); }
+}
+function pairedOK(did, name, list) {
+  addPaired(did, name, true); mergeList(list);
+  pstatus('Paired with ' + name + ' ✓', true);
+  note('Paired with ' + name + '. It will connect automatically from now on.'); scrollBottom();
+  stopPairPeer();
+  setTimeout(() => { if ($('pair').classList.contains('on')) history.back(); }, 1600);
+}
+async function showCode() {
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  $('pcodeShow').textContent = code.slice(0, 3) + ' ' + code.slice(3);
+  pstatus('Getting your code ready…');
+  const url = location.origin + location.pathname + '?pair=' + code;
+  $('pqr').textContent = '';
+  loadQR().then(q => { const g = q(0, 'M'); g.addData(url); g.make(); $('pqr').innerHTML = g.createSvgTag({ cellSize: 6, margin: 0, scalable: true }); }).catch(() => { $('pqr').textContent = 'QR unavailable — use the code'; });
+  const pp = pairPeer = new Peer(PFX + 'pair-' + code);
+  pp.on('open', () => { if (pairPeer === pp) pstatus('On your other device open WiFi Drop → QR button → "Enter a code", or scan this QR with its camera.'); });
+  pp.on('error', e => { if (pairPeer !== pp) return; if (e.type === 'unavailable-id') showCode(); else pstatus('Couldn\'t get a code — check the internet and try again.'); });
+  pp.on('connection', c => c.on('open', () => {
+    const md = c.metadata || {}; if (!md.did) return;
+    let done = false; const fin = () => { if (!done) { done = true; pairedOK(md.did, md.name || 'Device', md.list); } };
+    c.on('data', d => { if (d && d.t === 'ok') fin(); });
+    const hello = () => { try { c.send({ t: 'paired', did: DID, name: me, list: family() }); } catch (e) {} };
+    hello(); setTimeout(() => { if (!done) hello(); }, 1200);    // say it twice in case the first was early
+    setTimeout(fin, 4000);
+  }));
+}
+function enterCode(raw) {
+  const code = String(raw || '').replace(/\D/g, '');
+  if (code.length !== 6) { pstatus('Enter all 6 digits.'); return; }
+  pstatus('Connecting…');
+  stopPairPeer();
+  const tp = pairPeer = new Peer();
+  tp.on('open', () => {
+    const c = tp.connect(PFX + 'pair-' + code, { reliable: true, metadata: { did: DID, name: me, list: family() } });
+    let done = false;
+    c.on('data', d => { if (d && d.t === 'paired' && !done) { done = true; try { c.send({ t: 'ok' }); } catch (e) {} setTimeout(() => pairedOK(d.did, d.name || 'Device', d.list), 500); } });
+  });
+  tp.on('error', e => { if (pairPeer !== tp) return; pstatus(e.type === 'peer-unavailable' ? 'Code not found. Make sure the code is still showing on the other device.' : 'Connection problem — try again.'); });
+}
+$('pGo').onclick = () => enterCode($('pcode').value);
+$('pcode').onkeydown = e => { if (e.key === 'Enter') enterCode($('pcode').value); };
+$('pcode').oninput = () => { if ($('pcode').value.replace(/\D/g, '').length === 6) enterCode($('pcode').value); };
+function drawDevices() {
+  const el = $('plist'); if (!el) return;
+  if (!paired.length) { el.innerHTML = ''; return; }
+  el.innerHTML = '<h4>Your paired devices</h4>' + paired.map(p => '<div class="dev"><div class="av" style="background:' + colorOf(p.did) + '">' + esc((p.name[0] || '?').toUpperCase()) + '</div><b>' + esc(p.name) + '<small class="' + (isOnline(p.did) ? 'on' : '') + '">' + (isOnline(p.did) ? 'online' : 'offline') + '</small></b><button data-un="' + esc(p.did) + '">Remove</button></div>').join('');
+}
+$('plist').onclick = e => { const b = e.target.closest('[data-un]'); if (b && confirm('Remove ' + nameOf(b.dataset.un) + ' from your devices?')) unpair(b.dataset.un); };
 
 // ---------------- protocol ----------------
-function handle(d, c) {
+function handle(d, did) {
   switch (d.t) {
-    case 'hello': { const p = conns.get(c.peer); if (p) { p.name = d.name; p.did = d.did; } broadcastPeers(); break; }
-    case 'peers': peersList = d.list || []; updateSub(); break;
-    case 'm': onMeta(d.m); break;
+    case 'hi': addPaired(did, d.name, false); mergeList(d.list); break;
+    case 'm': onMeta(d.m, did); break;
     case 'c': onChunk(d); break;
     case 'e': onEnd(d.id); break;
-    case 'ack': onAck(d); break;
-    case 'typing': if (d.did !== DID) showTyping(d.name); break;
+    case 'ack': onAck(d, did); break;
+    case 'typing': showTyping(nameOf(did)); break;
   }
 }
 const WIRE = ['id', 'did', 'from', 'ts', 'kind', 'text', 'caption', 'name', 'size', 'mime', 'thumb', 'w', 'h', 'dur'];
 const wire = m => { const o = {}; for (const k of WIRE) if (m[k] != null) o[k] = m[k]; return o; };
 
-function onMeta(meta) {
+function onMeta(meta, fromDid) {
   if (msgs.has(meta.id)) {
     const ex = msgs.get(meta.id);
     if (incoming[meta.id]) incoming[meta.id] = { parts: [], got: 0 };
@@ -404,53 +530,60 @@ function onEnd(id) {
 }
 function sendAck(m) {
   const vis = document.visibilityState === 'visible';
-  sendAll({ t: 'ack', id: m.id, to: m.did, st: vis ? 'r' : 'd' });
+  sendTo(m.did, { t: 'ack', id: m.id, st: vis ? 'r' : 'd' });
   if (!vis) unseen.push(m);
 }
-function onAck(d) {
+function onAck(d, did) {
   const m = msgs.get(d.id); if (!m || !m.mine) return;
-  if (RANK[d.st] > RANK[m.status]) { m.status = d.st; dbPut(m); updateMeta(m); }
+  let ch = false;
+  if (m.pend && m.pend.includes(did)) { m.pend = m.pend.filter(x => x !== did); ch = true; }
+  if (RANK[d.st] > RANK[m.status]) { m.status = d.st; ch = true; }
+  if (ch) { dbPut(m); updateMeta(m); }
 }
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {
-    for (const m of unseen) sendAll({ t: 'ack', id: m.id, to: m.did, st: 'r' });
+    for (const m of unseen) sendTo(m.did, { t: 'ack', id: m.id, st: 'r' });
     unseen = []; hiddenUnread = 0; updateTitle();
   }
 });
 function updateTitle() { document.title = (hiddenUnread ? '(' + hiddenUnread + ') ' : '') + 'WiFi Drop'; }
 
 // ---------------- sending ----------------
-let queue = Promise.resolve();
-const enqueue = fn => (queue = queue.then(fn).catch(e => console.warn(e)));
+const queues = new Map();
+const enqueueTo = (did, fn) => { const q = (queues.get(did) || Promise.resolve()).then(fn).catch(e => console.warn(e)); queues.set(did, q); return q; };
 
 function newMsg(kind, extra) {
   const now = Date.now();
-  return Object.assign({ id: uid(), did: DID, from: me, ts: now, at: now, room, kind, mine: true, status: 'pending' }, extra);
+  return Object.assign({ id: uid(), did: DID, from: me, ts: now, at: now, room, kind, mine: true, status: 'pending', pend: paired.map(p => p.did) }, extra);
 }
 function post(m) {
   msgs.set(m.id, m); dbPut(m); render(m); scrollBottom(true);
-  enqueue(() => transmit(m));
+  if (!paired.length && m.prep == null) { note('Pair a device first — tap the QR button at the top.'); scrollBottom(); }
+  sendOut(m);
 }
-async function transmit(m) {
-  if (m.status !== 'pending' || m.sending || m.prep != null || !targets().length) return;
-  m.sending = true; m.up = 0; if (m.blob) setRing(m.id, 0);
+function sendOut(m) { for (const did of m.pend || []) enqueueTo(did, () => transmitTo(m, did)); }
+async function transmitTo(m, did) {
+  if (!m.pend || !m.pend.includes(did) || m.prep != null || !isOnline(did)) return;
+  if (m._via && m._via[did] === conns.get(did)) return;     // already sent over this link, waiting for its reply
+  m.sending = (m.sending || 0) + 1; m.up = 0; if (m.blob) setRing(m.id, 0);
   try {
-    if (!(await sendAll({ t: 'm', m: wire(m) }))) return;
+    if (!(await sendTo(did, { t: 'm', m: wire(m) }))) return;
     if (m.blob) {
       for (let off = 0; off < m.blob.size; off += CHUNK) {
         const data = await m.blob.slice(off, off + CHUNK).arrayBuffer();
-        if (!(await sendAll({ t: 'c', id: m.id, data }))) return;
+        if (!(await sendTo(did, { t: 'c', id: m.id, data }))) return;
         m.up = Math.min(1, (off + CHUNK) / m.blob.size); setRing(m.id, m.up);
       }
-      if (!(await sendAll({ t: 'e', id: m.id }))) return;
+      if (!(await sendTo(did, { t: 'e', id: m.id }))) return;
     }
+    (m._via = m._via || {})[did] = conns.get(did);      // stays queued until that device confirms
     if (m.status === 'pending') m.status = 'sent';
     dbPut(m);
-  } finally { m.sending = false; render(m); }
+  } finally { m.sending = Math.max(0, m.sending - 1); render(m); }
 }
-function flushOutbox() {
-  const pend = [...msgs.values()].filter(m => m.mine && m.status === 'pending' && m.prep == null).sort((a, b) => a.ts - b.ts);
-  for (const m of pend) enqueue(() => transmit(m));
+function flushTo(did) {
+  const list = [...msgs.values()].filter(m => m.mine && m.prep == null && (m.pend || []).includes(did)).sort((a, b) => a.ts - b.ts);
+  for (const m of list) enqueueTo(did, () => transmitTo(m, did));
 }
 function sendText() {
   const text = $('msg').value.replace(/\s+$/, '').replace(/^\n+/, '');
@@ -528,7 +661,7 @@ async function sendVideo(file, opts) {
   else m.blob = file;
   m.size = m.blob.size; delete m.prep;
   dbPut(m); render(m);
-  enqueue(() => transmit(m));
+  sendOut(m);
 }
 async function sendFile(file, opts) {
   opts = opts || {};
@@ -626,9 +759,11 @@ $('down').onclick = () => scrollBottom(true);
 let subBase = '', typingT = null;
 function setSub(t, on) { const s = $('sub'); s.textContent = t; s.classList.toggle('on', !!on); }
 function updateSub() {
-  const others = peersList.filter(p => p.did !== DID);
-  if (!isHost && !hostConn) subBase = 'connecting…';
-  else subBase = others.length ? others.map(p => p.name).join(', ') + ', You' : 'Waiting for other devices… tap share';
+  const on = paired.filter(p => isOnline(p.did));
+  if (!online) subBase = 'connecting…';
+  else if (!paired.length) subBase = 'No devices paired yet — tap the QR button';
+  else if (on.length) subBase = on.map(p => p.name).join(', ') + ' online';
+  else subBase = paired.length + (paired.length > 1 ? ' devices' : ' device') + ' paired · not open right now';
   if (!typingT) setSub(subBase, false);
 }
 function showTyping(name) { setSub(name + ' is typing…', true); clearTimeout(typingT); typingT = setTimeout(stopTyping, 3500); }
@@ -708,7 +843,7 @@ $('pvSend').onclick = async () => {
   history.back();
   for (const it of items) await sendFile(it.file, { hd, caption: it.cap });
 };
-window.addEventListener('popstate', () => { if ($('pv').classList.contains('on')) closePreview(); if ($('vw').classList.contains('on')) closeViewer(); });
+window.addEventListener('popstate', () => { if ($('pair').classList.contains('on')) closePair(); if ($('pv').classList.contains('on')) closePreview(); if ($('vw').classList.contains('on')) closeViewer(); });
 
 // ---------------- composer ----------------
 const canRec = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
@@ -767,22 +902,16 @@ $('fMedia').onchange = e => { const f = [...e.target.files]; e.target.value = ''
 $('fCam').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) openPreview(f); };
 $('fDoc').onchange = async e => { const f = [...e.target.files]; e.target.value = ''; for (const x of f) await sendFile(x, { asDoc: true }); };
 $('menuBtn').onclick = () => { $('menu').classList.toggle('on'); scrim($('menu').classList.contains('on')); };
-async function shareLink() {
-  const url = location.origin + location.pathname + '?room=' + room;
-  if (navigator.share) { try { await navigator.share({ title: 'WiFi Drop room ' + room, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-  try { await navigator.clipboard.writeText(url); note('Link copied: ' + url); } catch (e) { note(url); }
-  scrollBottom();
-}
-$('shareBtn').onclick = shareLink;
+$('pairBtn').onclick = () => openPair('show');
 $('menu').onclick = async e => {
   const b = e.target.closest('[data-m]'); if (!b) return;
   const a = b.dataset.m;
   if (a === 'theme') { const order = ['system', 'dark', 'light']; const t = ls.get('wd_theme') || 'system'; ls.set('wd_theme', order[(order.indexOf(t) + 1) % 3]); applyTheme(); return; }
   $('scrim').onclick();
-  if (a === 'share') shareLink();
+  if (a === 'pair') openPair('show');
+  if (a === 'devices') { openPair('enter'); stopPairPeer(); pstatus(paired.length ? '' : 'No devices paired yet.'); }
   if (a === 'name') { const n = prompt('Device name', me); if (n && n.trim()) { ls.set('wd_name', n.trim()); location.reload(); } }
-  if (a === 'room') { const r = prompt('Room code', room); if (r && r.trim()) { ls.set('wd_room', r.trim()); location.href = location.pathname + '?room=' + encodeURIComponent(r.trim()); } }
-  if (a === 'clear') { if (confirm('Clear all messages in this room on this device?')) { await dbClear(room); msgs.clear(); rows.clear(); $('log').innerHTML = ''; lastDay = ''; lastDid = null; } }
+  if (a === 'clear') { if (confirm('Clear all messages on this device?')) { await dbClear(CHAT); msgs.clear(); rows.clear(); $('log').innerHTML = ''; lastDay = ''; lastDid = null; } }
 };
 
 // drag/drop + paste
