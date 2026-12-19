@@ -430,7 +430,7 @@ function post(m) {
   enqueue(() => transmit(m));
 }
 async function transmit(m) {
-  if (m.status !== 'pending' || m.sending || !targets().length) return;
+  if (m.status !== 'pending' || m.sending || m.prep != null || !targets().length) return;
   m.sending = true; m.up = 0; if (m.blob) setRing(m.id, 0);
   try {
     if (!(await sendAll({ t: 'm', m: wire(m) }))) return;
@@ -447,7 +447,7 @@ async function transmit(m) {
   } finally { m.sending = false; render(m); }
 }
 function flushOutbox() {
-  const pend = [...msgs.values()].filter(m => m.mine && m.status === 'pending').sort((a, b) => a.ts - b.ts);
+  const pend = [...msgs.values()].filter(m => m.mine && m.status === 'pending' && m.prep == null).sort((a, b) => a.ts - b.ts);
   for (const m of pend) enqueue(() => transmit(m));
 }
 function sendText() {
@@ -491,6 +491,43 @@ function videoInfo(file) {
     setTimeout(() => fin({ dur: v.duration || 0 }), 5000);
   });
 }
+// ---- video compression (runs on the device, like WhatsApp) ----
+const VQ = { std: { side: 1280, bps: 1500000 }, hd: { side: 1920, bps: 4000000 } };
+let MB = null;
+const loadMB = () => MB || (MB = import('https://cdn.jsdelivr.net/npm/mediabunny@1.66.5/dist/bundles/mediabunny.min.mjs'));
+const estVideo = (dur, hd) => Math.round((dur || 0) * ((hd ? VQ.hd : VQ.std).bps + 128000) / 8);
+async function compressVideo(file, hd, onP) {
+  if (!('VideoEncoder' in window)) return null;
+  const M = await loadMB();
+  const input = new M.Input({ formats: M.ALL_FORMATS, source: new M.BlobSource(file) });
+  const vt = await input.getPrimaryVideoTrack(); if (!vt) return null;
+  const dur = await input.computeDuration();
+  const dw = await vt.getDisplayWidth(), dh = await vt.getDisplayHeight();
+  const q = hd ? VQ.hd : VQ.std, sc = Math.min(1, q.side / Math.max(dw, dh));
+  const w = 2 * Math.round(dw * sc / 2), h = 2 * Math.round(dh * sc / 2);
+  if (sc === 1 && file.size * 8 / Math.max(1, dur) < (q.bps + 200000) * 1.25) return null;   // already small
+  if (M.canEncodeVideo && !(await M.canEncodeVideo('avc', { width: w, height: h, bitrate: q.bps }))) return null;
+  const output = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new M.BufferTarget() });
+  const conv = await M.Conversion.init({ input, output, video: { width: w, height: h, fit: 'contain', codec: 'avc', bitrate: q.bps, forceTranscode: true } });
+  if (!conv.isValid || conv.discardedTracks.some(t => t.track.type === 'video')) { console.warn('video conversion not possible', conv.discardedTracks); return null; }
+  conv.onProgress = p => onP(p);
+  await conv.execute();
+  const blob = new Blob([output.target.buffer], { type: 'video/mp4' });
+  if (blob.size >= file.size * 0.9) return null;
+  return { blob, w, h, dur };
+}
+async function sendVideo(file, opts) {
+  const vi = await videoInfo(file);
+  const m = newMsg('video', { name: file.name, size: file.size, mime: file.type, w: vi.w, h: vi.h, dur: vi.dur, thumb: vi.thumb, caption: opts.caption || undefined, prep: 0 });
+  msgs.set(m.id, m); render(m); scrollBottom(true);
+  let r = null;
+  try { r = await compressVideo(file, opts.hd, p => { m.prep = p; setRing(m.id, p); }); } catch (e) { console.warn('compress failed, sending original', e); }
+  if (r) { m.blob = r.blob; m.mime = 'video/mp4'; m.name = 'VID-' + stamp() + '-WD' + Math.floor(Math.random() * 9000 + 1000) + '.mp4'; m.w = r.w; m.h = r.h; m.dur = r.dur || m.dur; }
+  else m.blob = file;
+  m.size = m.blob.size; delete m.prep;
+  dbPut(m); render(m);
+  enqueue(() => transmit(m));
+}
 async function sendFile(file, opts) {
   opts = opts || {};
   const t = file.type || '';
@@ -498,8 +535,7 @@ async function sendFile(file, opts) {
     const r = await processImage(file, opts.hd);
     post(newMsg(r.kind, { blob: r.blob, name: r.name, size: r.blob.size, mime: r.blob.type || t, w: r.w, h: r.h, thumb: r.thumb, caption: opts.caption || undefined }));
   } else if (!opts.asDoc && /^video\//.test(t)) {
-    const vi = await videoInfo(file);
-    post(newMsg('video', { blob: file, name: file.name, size: file.size, mime: t, w: vi.w, h: vi.h, dur: vi.dur, thumb: vi.thumb, caption: opts.caption || undefined }));
+    await sendVideo(file, opts);
   } else {
     post(newMsg('doc', { blob: file, name: file.name, size: file.size, mime: t || 'application/octet-stream' }));
   }
@@ -519,15 +555,15 @@ function metaHTML(m, ov) { return '<span class="meta' + (ov ? ' ov' : '') + '">'
 function ringHTML(p) { return '<div class="ring" style="--p:' + Math.round((p || 0) * 100) + '"><i></i><small>' + Math.round((p || 0) * 100) + '%</small></div>'; }
 function bubbleHTML(m, first) {
   const who = (!m.mine && first) ? '<div class="from" style="color:' + colorOf(m.did) + '">' + esc(m.from) + '</div>' : '';
-  const busy = m.receiving || m.sending;
-  const p = m.receiving ? m.progress : m.up;
+  const busy = m.receiving || m.sending || m.prep != null;
+  const p = m.prep != null ? m.prep : m.receiving ? m.progress : m.up;
   if (m.kind === 'text') return '<div class="bub">' + who + '<span class="txt">' + linkify(esc(m.text)) + '</span><span class="sp"></span>' + metaHTML(m) + '</div>';
   if (m.kind === 'image' || m.kind === 'video') {
     const w = m.w || 4, h = m.h || 3, ar = Math.max(0.5, Math.min(2.2, w / h));
     const src = m.kind === 'image' && m.blob ? urlFor(m) : (m.thumb || '');
     const blur = (m.kind === 'image' && !m.blob) ? ' class="blur"' : '';
     const img = src ? '<img src="' + src + '"' + blur + ' alt="">' : '';
-    const vd = m.kind === 'video' ? '<span class="vdur">' + I.vid + fdur(m.dur) + '</span>' : '';
+    const vd = m.kind !== 'video' ? '' : m.prep != null ? '<span class="vdur">Compressing…</span>' : '<span class="vdur">' + I.vid + fdur(m.dur) + (m.mine && m.size ? ' · ' + size(m.size) : '') + '</span>';
     const over = busy ? ringHTML(p) : (m.kind === 'video' ? '<div class="playo">' + I.play + '</div>' : '');
     return '<div class="bub media">' + (who ? '<div style="padding:2px 4px">' + who + '</div>' : '') +
       '<div class="pic" style="width:min(330px,62vw);aspect-ratio:' + ar + '">' + img + over + vd + (m.caption ? '' : metaHTML(m, true)) + '</div>' +
@@ -645,8 +681,17 @@ function drawPreview() {
   const isV = /^video\//.test(it.file.type);
   $('pvStage').innerHTML = isV ? '<video src="' + it.url + '" controls playsinline></video>' : '<img src="' + it.url + '" alt="">';
   $('pvcap').value = it.cap;
-  $('hdBtn').style.visibility = pvItems.some(i => /^image\//.test(i.file.type)) ? 'visible' : 'hidden';
-  $('pvInfo').textContent = isV ? size(it.file.size) : (pvHD ? 'HD quality · larger file' : 'Standard quality · smaller, faster to send');
+  $('hdBtn').style.visibility = 'visible';
+  if (isV) {
+    $('pvInfo').textContent = size(it.file.size);
+    const v = $('pvStage').querySelector('video');
+    v.onloadedmetadata = () => {
+      const est = estVideo(v.duration, pvHD), canC = 'VideoEncoder' in window;
+      $('pvInfo').textContent = !canC ? size(it.file.size) + ' · this browser can\'t compress video, it will be sent as is'
+        : est < it.file.size * 0.9 ? size(it.file.size) + ' → about ' + size(est) + (pvHD ? ' · HD 1080p' : ' · 720p, tap HD for sharper')
+        : size(it.file.size) + ' · already small, sent as is';
+    };
+  } else $('pvInfo').textContent = pvHD ? 'HD quality · larger file' : 'Standard quality · smaller, faster to send';
   $('pvstrip').innerHTML = pvItems.length > 1 ? pvItems.map((i, n) => '<div class="' + (n === pvIdx ? 'sel' : '') + '" data-n="' + n + '">' + (/^image\//.test(i.file.type) ? '<img src="' + i.url + '">' : '▶') + '</div>').join('') : '';
 }
 $('pvstrip').onclick = e => { const d = e.target.closest('[data-n]'); if (!d) return; pvItems[pvIdx].cap = $('pvcap').value; pvIdx = +d.dataset.n; drawPreview(); };
